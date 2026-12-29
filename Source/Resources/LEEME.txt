@@ -1,0 +1,1 @@
+La interfaz se dibuja con vectores (PluginEditor.cpp); no necesita imagenes.
