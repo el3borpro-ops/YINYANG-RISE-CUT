@@ -1,0 +1,24 @@
+name: Compilar VST3 (Windows)
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Validar con pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip pv
+          $p = Start-Process pv/pluginval.exe -ArgumentList '--strictness-level 8 --skip-gui-tests --validate "build/YinYangRiseCut_artefacts/Release/VST3/YINYANG RISE CUT.vst3"' -Wait -PassThru -NoNewWindow
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YINYANG-RISE-CUT-Windows
+          path: |
+            build/YinYangRiseCut_artefacts/Release/VST3
+            build/YinYangRiseCut_artefacts/Release/Standalone
+            INSTALL.bat
